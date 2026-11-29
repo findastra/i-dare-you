@@ -141,6 +141,30 @@
 
   /* ---------- lesson ---------- */
   .lesson{margin-top:2.4rem; padding-block:2.4rem; border-top:3px solid var(--red); border-bottom:1px solid var(--line);}
+  .verdict{margin:1.2rem 0 0; max-width:62ch; font-size:1.05rem; color:var(--bone);}
+  .verdict strong{color:var(--red); font-weight:700;}
+  .sub-title{margin:2rem 0 0; font-family:var(--display); font-weight:400; text-transform:uppercase; letter-spacing:.04em; font-size:1.35rem;}
+  .plain{margin:.6rem 0 0; max-width:62ch; color:var(--ash);}
+  .risk-wrap{margin-top:.8rem; overflow-x:auto; border:1px solid var(--line);}
+  .risks{width:100%; border-collapse:collapse; font-size:.88rem;}
+  @media (max-width:600px){
+    .risks thead{display:none;}
+    .risks, .risks tbody, .risks tr, .risks th, .risks td{display:block; width:auto;}
+    .risks tr{padding:.7rem .8rem; border-bottom:1px solid var(--line);}
+    .risks tr th, .risks tr td{padding:0; border:0;}
+    .risks tr td{margin-top:.3rem;}
+  }
+  .risks th, .risks td{padding:.6rem .7rem; text-align:left; vertical-align:top; border-bottom:1px solid var(--line);}
+  .risks thead th{font-family:var(--display); font-weight:400; text-transform:uppercase; letter-spacing:.08em; color:var(--red); font-size:.8rem; background:var(--ink-2);}
+  .risks tbody th{font-weight:700; color:var(--bone);}
+  .risks td{color:var(--ash);}
+  .risks code{font-family:var(--mono); color:var(--bone); overflow-wrap:anywhere;}
+  .lvl{display:inline-block; margin-right:.3rem; padding:0 .35rem; font-family:var(--display); text-transform:uppercase; letter-spacing:.06em; font-size:.72rem;}
+  .lvl.hi{background:var(--red); color:var(--ink);}
+  .lvl.mid{border:1px solid var(--red); color:var(--red);}
+  .lvl.lo{border:1px solid var(--ash); color:var(--ash);}
+  ol.rules{counter-reset:r;}
+  .rules a{color:var(--bone);}
   .rules{list-style:none; margin:1.4rem 0 0; padding:0; display:grid; gap:.9rem; max-width:62ch;}
   .rules li{padding-left:1rem; border-left:4px solid var(--red);}
   .rules b{display:block; font-family:var(--display); font-weight:400; text-transform:uppercase; letter-spacing:.03em; font-size:1.2rem;}
@@ -254,12 +278,35 @@
   <section class="lesson" aria-labelledby="lesson-title">
     <div class="wrap">
       <h2 class="section-title" id="lesson-title">Don't be idiot <em id="next-n">#next</em></h2>
-      <ul class="rules">
-        <li><b>Read the link first</b><span>Your camera shows the address before it opens it. This one said <code id="this-host">findastra.github.io</code>. Did you read it? No.</span></li>
-        <li><b>A QR code is a link from a stranger</b><span>Because it is. Stickers on parking meters, posters and menus get covered with fake ones all the time.</span></li>
-        <li><b>Never log in or pay on a page a QR code opened</b><span>Type the address yourself, or open the app you already have.</span></li>
+      <p class="verdict">Scanning was a small risk. <strong>Not reading the link is the mistake. Typing anything is how you actually get hurt.</strong></p>
+
+      <h3 class="sub-title">What one scan can actually do</h3>
+      <div class="risk-wrap">
+        <table class="risks">
+          <thead><tr><th scope="col">Risk</th><th scope="col">How it works</th><th scope="col">How likely</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Fake login or payment page</th><td>Looks like your bank, Microsoft, Instagram or a parking meter</td><td><span class="lvl hi">Very common</span> Only works if you type something</td></tr>
+            <tr><th scope="row">QR &ldquo;actions&rdquo;</th><td>A code can join Wi-Fi, start a text or call, add a contact, open an app or start a payment</td><td><span class="lvl mid">Common</span> Your phone asks first. Read it</td></tr>
+            <tr><th scope="row">Hidden destination</th><td>Short links and look-alike names, like <code>findastra.github.io.login-help.com</code></td><td><span class="lvl mid">Common</span></td></tr>
+            <tr><th scope="row">Tracking</th><td>The site logs your IP and device, like this page just did</td><td><span class="lvl lo">Common, low harm</span></td></tr>
+            <tr><th scope="row">Break-in just from opening it</th><td>A browser bug lets a page attack your phone with no tap</td><td><span class="lvl lo">Rare</span> Aimed at big targets, patched fast. Updates stop it</td></tr>
+            <tr><th scope="row">Booby-trapped scanner</th><td>A code crashes or hijacks the app reading it</td><td><span class="lvl lo">Very rare</span> Mostly old or third-party scanner apps</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sub-title">Don't bother with a &ldquo;QR safety scanner&rdquo; app</h3>
+      <p class="plain">They check links against lists of known bad sites, but most scam sites are days old and not on the lists yet. Your phone already warns about the known ones, and its camera shows the address before opening. Plenty of &ldquo;QR scanner&rdquo; apps in the app stores are adware or worse.</p>
+
+      <h3 class="sub-title">What actually works</h3>
+      <ol class="rules">
+        <li><b>Use your phone's own camera, and read the link</b><span>It shows the address before it opens. This one said <code id="this-host">findastra.github.io</code>. Did you read it? No. Short link or a name you don't know? Don't open it.</span></li>
+        <li><b>Keep your phone updated</b><span>That's what stops the rare no-tap attacks.</span></li>
+        <li><b>Never log in, pay, install or allow anything a QR code opened</b><span>Type the address yourself, or open the app you already have.</span></li>
+        <li><b>Read the prompt</b><span>If a code wants to join Wi-Fi, text, call or pay, stop and read what it says before you tap OK.</span></li>
+        <li><b>Check a sketchy link without opening it</b><span>Paste it into <a href="https://www.virustotal.com/" target="_blank" rel="noopener">VirusTotal</a> instead.</span></li>
         <li><b>Give away less</b><span>A VPN hides your IP. Brave, Firefox in strict mode and Safari hand out less of the rest.</span></li>
-      </ul>
+      </ol>
       <a class="cta" href="https://findastra.github.io/ghost-protocol/">Fix all of it: Ghost Protocol &rarr;</a>
 
       <div class="kept">

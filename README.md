@@ -25,6 +25,8 @@ Lighter lettering, for printers that bleed: [qr/follow-the-white-rabbit-regular.
 
 Lighter lettering: [qr/i-dare-you-regular.jpg](qr/i-dare-you-regular.jpg)
 
+**These are printed. Never change these files or the two addresses they open.**
+
 Each image is 1200 × 1200 px, sharp up to a 3 × 3 in sticker. Keep the white edge around the code when you trim:
 phones need it to find the code. Every file was scanned with three QR readers.
 
