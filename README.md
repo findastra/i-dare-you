@@ -35,23 +35,27 @@ phones need it to find the code. Every file was scanned with three QR readers.
 provider, VPN check, device, OS and browser versions, battery, screen, graphics chip, languages, dark mode, tracking
 signals, fingerprint), four rules for not doing it again, and a link to Ghost Protocol.
 
-- **The count:** [Abacus](https://v2.jasoncameron.dev/abacus) (free, no account), key
-  `findastra.github.io/dare-20261128`. Each browser counts once; a return visit only reads the total.
+- **The count and the Wall of Idiots:** [Abacus](https://v2.jasoncameron.dev/abacus) (free, no account). The count is
+  the key `findastra.github.io/dare-20261128`; each visitor's wall line is its own key,
+  `findastra.github.io/dare-20261128-row-<n>`, holding only fixed-list labels packed into one number: device type,
+  browser, battery, charging and the minute. The wall shows the newest 20; your own line is marked YOU with the same
+  #number as the top. Each browser counts once; a return visit only reads.
+- **Remove a line:** the visitor's "Get me off the wall" button deletes their own line (the count keeps them).
 - **Your own visits:** open [findastra.github.io/i-dare-you/?me](https://findastra.github.io/i-dare-you/?me) once on
-  each phone and browser you use; that browser then shows the total but never adds to it (you're "idiot zero").
-- **What it keeps:** nothing about the visitor. Everything else is worked out on the visitor's phone, or looked up just
-  for them and thrown away.
-- **The Wall of Idiots** (newest devices that fell for it) needs the Dare Wall worker in [`worker/`](worker/): a free
-  Cloudflare Worker and database, about 5 minutes to set up
-  ([worker/dare-wall-setup-20261128.md](worker/dare-wall-setup-20261128.md)). Until then the wall is hidden. It never
-  stores an IP, location or name.
+  each phone and browser you use; that browser then shows the total but never adds to it (you're "idiot #0").
+- **What it keeps:** that one line, and nothing else. No IP, location or name. Everything else is worked out on the
+  visitor's phone, or looked up just for them and thrown away.
+- **Optional upgrade:** the Dare Wall worker in [`worker/`](worker/) (free Cloudflare, about 5 minutes,
+  [setup](worker/dare-wall-setup-20261128.md)) adds exact Android model names and rate limiting. Set `WALL_URL` in
+  `index.html` to switch over.
 - Not in search results (`noindex`); the stickers are the way in.
 
 ## Limits
 
 - An Abacus counter left untouched for 6 months is deleted and starts again at 0.
 - Battery shows only on Chrome-family browsers; the exact phone model only on Chrome for Android.
-- The counter was tested with a stand-in, not against the live service.
+- Anyone could add made-up lines to the wall with a script; lines only ever show fixed labels, so the worst case is junk rows, never words.
+- Tested end to end against a stand-in counter, and the live service's create, read and delete were checked from findastra.github.io.
 
 ## Credits
 
