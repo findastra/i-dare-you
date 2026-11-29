@@ -653,12 +653,18 @@
         if(owner){ showNumber(null, false); $('me-n').textContent = '0'; $('me-note').textContent = "you're the one who made this."; return loadWall(top, null); }
         if(counted){
           showNumber(saved.n, true);
-          if(saved.adm) $('unfell').hidden = false;
-          return loadWall(top, saved.n);
+          if(saved.adm || saved.gone){ if(saved.adm) $('unfell').hidden = false; return loadWall(top, saved.n); }
+          // Counted before the wall existed: put their line up now, under the number they already have.
+          return addLine(saved.n).then(function(){ return loadWall(top, saved.n); });
         }
         var n = top;
         try { localStorage.setItem('ghost-dare-count-20261128', JSON.stringify({ n: n })); } catch(e){}
         showNumber(n, false);
+        return addLine(n).then(function(){ return loadWall(Math.max(top, n), n); });
+      })
+      .catch(function(){ setCount('Too many idiots. Counter jammed.'); showNumber(saved ? saved.n : null, !!saved); });
+
+    function addLine(n){
         return Promise.all([within(hintsP, 1500), within(batteryP, 1500)]).then(function(res){
           var lab = describe(null), b = res[1];
           var v = pack(lab.device, lab.browser, b ? Math.round(b.level * 100) : null, b ? !!b.charging : null);
@@ -669,9 +675,8 @@
               $('unfell').hidden = false;
             }
           }).catch(function(){});
-        }).then(function(){ return loadWall(Math.max(top, n), n); });
-      })
-      .catch(function(){ setCount('Too many idiots. Counter jammed.'); showNumber(saved ? saved.n : null, !!saved); });
+        });
+    }
 
     $('unfell').addEventListener('click', function(){
       var btn = this;
@@ -681,8 +686,8 @@
         .then(function(r){
           if(!r || !(r.ok || r.status === 404)) throw new Error('delete');
           btn.textContent = 'Removed. Coward. You still count.';
-          try { localStorage.setItem('ghost-dare-count-20261128', JSON.stringify({ n: saved.n })); } catch(e){}
-          var n = saved.n; saved = { n: n };
+          try { localStorage.setItem('ghost-dare-count-20261128', JSON.stringify({ n: saved.n, gone: true })); } catch(e){}
+          var n = saved.n; saved = { n: n, gone: true };
           return abacus('/get/' + NS + '/' + CK).then(function(d){ return loadWall(d ? d.value : n, n); });
         })
         .catch(function(){ btn.disabled = false; btn.textContent = "Didn't work. Try again"; });
