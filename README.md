@@ -2,18 +2,16 @@
 
 By **Astra**. Built with Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-28.
 
-Two QR stickers. Both open a page with a white pixel rabbit hopping along the bottom; catch the rabbit and it takes
-you somewhere. One goes to the Ghost Protocol checklist. The other goes to the **I DARE YOU** page, which lives in this
-repo at **[findastra.github.io/i-dare-you](https://findastra.github.io/i-dare-you/)**.
+Two QR stickers.
 
-| Sticker | Opens | Catch the rabbit and you go to |
+| Sticker | Opens | Then |
 |---|---|---|
-| **follow the white rabbit** | [findastra.github.io/qr-code-white-rabbit](https://findastra.github.io/qr-code-white-rabbit/) | [Ghost Protocol](https://findastra.github.io/ghost-protocol/) |
-| **i dare you** | [findastra.github.io/qr-code-i-dare-you](https://findastra.github.io/qr-code-i-dare-you/) | [I DARE YOU](https://findastra.github.io/i-dare-you/) |
+| **follow the white rabbit** | [findastra.github.io/qr-code-white-rabbit](https://findastra.github.io/qr-code-white-rabbit/), a white pixel rabbit hopping along the bottom | Catch the rabbit and you land on [Ghost Protocol](https://findastra.github.io/ghost-protocol/) |
+| **i dare you** | **[findastra.github.io/i-dare-you](https://findastra.github.io/i-dare-you/)**, the I DARE YOU page in this repo, straight away | |
 
-The two rabbit pages are copies of [Ghost in the Walls](https://findastra.github.io/ghost-in-the-walls/) with no
-tracker; they live in [findastra.github.io](https://github.com/findastra/findastra.github.io). The rabbit pages can be
-edited any time: the stickers keep working as long as those two addresses stay the same.
+The rabbit page is a copy of [Ghost in the Walls](https://findastra.github.io/ghost-in-the-walls/) with no tracker; it
+lives in [findastra.github.io](https://github.com/findastra/findastra.github.io). Either page can be edited any time:
+the stickers keep working as long as those two addresses stay the same.
 
 ## follow the white rabbit
 
