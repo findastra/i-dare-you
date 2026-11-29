@@ -226,7 +226,7 @@
       <p class="eyebrow">You scanned a stranger's sticker</p>
       <h1 class="dare">I dare you</h1>
       <p class="did">You <em>actually</em> did it.</p>
-      <p class="scrawl" id="scrawl">idiot <span id="me-n">…</span><small id="me-note"></small></p>
+      <p class="scrawl" id="scrawl">idiot #<span id="me-n">…</span><small id="me-note"></small></p>
       <p class="lede">You pointed your camera at a sticker from a total stranger and opened whatever it said. This is what the stranger's page can see about you right now. <strong>It didn't ask. You didn't tap anything.</strong></p>
       <p class="stare">You've been reading about yourself for <b id="stare">0:00</b></p>
     </div>
@@ -253,7 +253,7 @@
 
   <section class="lesson" aria-labelledby="lesson-title">
     <div class="wrap">
-      <h2 class="section-title" id="lesson-title">Don't be idiot <em id="next-n">next</em></h2>
+      <h2 class="section-title" id="lesson-title">Don't be idiot <em id="next-n">#next</em></h2>
       <ul class="rules">
         <li><b>Read the link first</b><span>Your camera shows the address before it opens it. This one said <code id="this-host">findastra.github.io</code>. Did you read it? No.</span></li>
         <li><b>A QR code is a link from a stranger</b><span>Because it is. Stickers on parking meters, posters and menus get covered with fake ones all the time.</span></li>
@@ -513,7 +513,7 @@
   }
   function showNumber(n, again){
     $('me-n').textContent = n == null ? '???' : fmt(n);
-    $('next-n').textContent = n == null ? 'next' : fmt(n + 1);
+    $('next-n').textContent = n == null ? '#next' : '#' + fmt(n + 1);
     $('me-note').textContent = again ? 'and you came back. twice the idiot.' : '';
   }
   function renderWall(rows, meId, samples){
@@ -597,7 +597,18 @@
       owner = localStorage.getItem('ghost-dare-owner-20261128') === '1';
       saved = JSON.parse(localStorage.getItem('ghost-dare-count-20261128') || 'null');
     } catch(e){}
+    // No shared wall without the Dare Wall worker: show only the visitor's own line, built on their phone, kept nowhere.
     $('wall').hidden = true;
+    function showMine(n){
+      Promise.all([within(hintsP, 1500), within(batteryP, 1500)]).then(function(res){
+        var d = describe(res[0] && res[0].model), b = res[1];
+        renderWall([{ id: -1, n: n, device: d.device, os: d.os, browser: d.browser,
+          battery: b ? Math.round(b.level * 100) : null, charging: b ? b.charging : null, ts: Date.now() }], -1, false);
+        var sub = document.querySelector('.wall-sub');
+        if(sub) sub.textContent = 'This is your line. A real scam would keep it, with your IP and city next to it. This page kept nothing.';
+        $('wall').hidden = false;
+      });
+    }
     var kept = document.querySelector('.kept p');
     if(kept) kept.textContent = "Relax, this one's a dare, not a scam. It kept nothing about you. It only added one to the count. Everything else on this page was worked out on your phone, or looked up just for you and thrown away.";
     setCount('Counting idiots…');
@@ -606,10 +617,11 @@
       .then(function(d){
         if(!d || typeof d.value !== 'number') throw new Error('count');
         setCount(fmt(d.value) + (d.value === 1 ? ' person fell for it' : ' people fell for it'));
-        if(owner){ showNumber(null, false); $('me-n').textContent = 'zero'; $('me-note').textContent = "you're the one who made this."; return; }
-        if(counted){ showNumber(saved.n, true); return; }
+        if(owner){ showNumber(null, false); $('me-n').textContent = '0'; $('me-note').textContent = "you're the one who made this."; showMine(0); return; }
+        if(counted){ showNumber(saved.n, true); showMine(saved.n); return; }
         try { localStorage.setItem('ghost-dare-count-20261128', JSON.stringify({ n: d.value })); } catch(e){}
         showNumber(d.value, false);
+        showMine(d.value);
       })
       .catch(function(){ setCount('Too many idiots. Counter jammed.'); showNumber(saved ? saved.n : null, !!saved); });
   }
