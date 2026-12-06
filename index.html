@@ -558,6 +558,8 @@
     for(var i = 0; i < 8; i++){ var it = el('span', 'ticker-item'); it.appendChild(el('b', null, text)); track.appendChild(it); }
     $('ticker-text').textContent = text;
   }
+  // A returning visitor is shown as the newest idiot (the current count), not their first number (Astra, 2026-12-06:
+  // "idiot #10 should be idiot #32"). Their wall line stays under the number they first got. Claude Opus 5.5, 2026-12-06.
   function showNumber(n, again){
     $('me-n').textContent = n == null ? '???' : fmt(n);
     $('next-n').textContent = n == null ? '#next' : '#' + fmt(n + 1);
@@ -699,7 +701,7 @@
         setCount(fmt(top) + (top === 1 ? ' person fell for it' : ' people fell for it'));
         if(owner){ showNumber(null, false); $('me-n').textContent = '0'; $('me-note').textContent = "you're the one who made this."; return loadWall(top, null); }
         if(counted){
-          showNumber(saved.n, true);
+          showNumber(Math.max(top, saved.n), true);
           if(saved.adm || saved.gone){ if(saved.adm) $('unfell').hidden = false; return loadWall(top, saved.n); }
           // Counted before the wall existed: put their line up now, under the number they already have.
           return addLine(saved.n).then(function(){ return loadWall(top, saved.n); });
@@ -752,7 +754,7 @@
       if(!data){ offline(); return; }
       draw(data);
       if(mine){
-        showNumber(mine.n, true);
+        showNumber(typeof data.count === 'number' ? Math.max(data.count, mine.n) : mine.n, true);
         if(mine.id != null) $('unfell').hidden = false;
         return;
       }
