@@ -213,6 +213,10 @@
   .row.me{background:var(--red); border-bottom-color:var(--red); padding-inline:.6rem;}
   .row.me .row-n, .row.me .row-dev, .row.me .row-when, .row.me .row-meta{color:var(--ink);}
   .row.me .row-tag{background:var(--ink); color:var(--red);}
+  /* Astra's own lines are green (Astra, 2026-12-07). Comes after .row.me so green wins on her own browser too. */
+  .row.astra{background:#2fbf71; border-bottom-color:#2fbf71; padding-inline:.6rem;}
+  .row.astra .row-n, .row.astra .row-dev, .row.astra .row-when, .row.astra .row-meta{color:var(--ink);}
+  .row.astra .row-tag{background:var(--ink); color:#2fbf71;}
   .row.sample .row-tag{background:transparent; color:var(--ash); border:1px solid var(--ash);}
   .empty{padding:1rem .2rem; color:var(--ash); font-family:var(--marker); font-size:1.15rem;}
 
@@ -558,22 +562,26 @@
     for(var i = 0; i < 8; i++){ var it = el('span', 'ticker-item'); it.appendChild(el('b', null, text)); track.appendChild(it); }
     $('ticker-text').textContent = text;
   }
-  // A returning visitor is shown as the newest idiot (the current count), not their first number (Astra, 2026-12-06:
-  // "idiot #10 should be idiot #32"). Their wall line stays under the number they first got. Claude Opus 5.5, 2026-12-06.
   function showNumber(n, again){
     $('me-n').textContent = n == null ? '???' : fmt(n);
     $('next-n').textContent = n == null ? '#next' : '#' + fmt(n + 1);
     $('me-note').textContent = again ? 'and you came back. twice the idiot.' : '';
   }
+  // Wall lines that are Astra's own visits, shown green with an "Astra" tag. Astra, 2026-12-07: "the devices that
+  // are me to be in green. It's a Windows PC, it's me." These are the Windows PC lines on the live wall that day.
+  // Listed by number so a stranger on a Windows PC later is not marked as her. Claude Opus 5.5, 2026-12-07.
+  var ASTRA_ROWS = [3, 4, 5, 6, 7, 8, 16, 18, 19, 23];
   function renderWall(rows, meId, samples){
     var list = $('wall-list'); list.textContent = '';
     if(!rows.length){ list.appendChild(el('li', 'empty', 'Nobody yet. Wait. You.')); return; }
     rows.forEach(function(r){
       var me = meId != null && r.id === meId;
-      var li = el('li', 'row' + (me ? ' me' : '') + (samples && !me ? ' sample' : ''));
+      var astra = !samples && ASTRA_ROWS.indexOf(r.n) >= 0;
+      var li = el('li', 'row' + (me ? ' me' : '') + (astra ? ' astra' : '') + (samples && !me ? ' sample' : ''));
       li.appendChild(el('span', 'row-n', '#' + fmt(r.n)));
       var dev = el('span', 'row-dev', r.device);
       if(me) dev.appendChild(el('span', 'row-tag', 'You'));
+      else if(astra) dev.appendChild(el('span', 'row-tag', 'Astra'));
       else if(samples) dev.appendChild(el('span', 'row-tag', 'Sample'));
       li.appendChild(dev);
       li.appendChild(el('span', 'row-when', ago(r.ts)));
@@ -669,17 +677,48 @@
   function abacus(path){
     return within(fetch(AB + path, { cache: 'no-store' }).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }), 6000);
   }
+  // The wall shows everyone, not only the newest 20 (Astra, 2026-12-06: "make the list show everyone not just the
+  // most recent ones"). Abacus has no list call, so lines are read ROWS at a time, newest first, and drawn as they
+  // come in. A removed line (404) is skipped; one that failed (busy, timeout) is tried again 4 seconds later, up to
+  // 3 tries in all. A newer loadWall call stops an older one. Claude Opus 5.5, 2026-12-06.
+  var wallRun = 0;
+  function readRow(n){
+    return within(fetch(AB + '/get/' + NS + '/' + rowKey(n), { cache: 'no-store' }).then(function(r){
+      if(r.status === 404) return { gone: true };
+      if(!r.ok) return null;
+      return r.json().then(function(d){ return { row: d ? unpack(n, d.value) : null }; });
+    }), 6000);
+  }
   function loadWall(top, meN){
-    var ns = []; for(var n = top; n > 0 && ns.length < ROWS; n--) ns.push(n);
-    return Promise.all(ns.map(function(n){
-      return abacus('/get/' + NS + '/' + rowKey(n)).then(function(d){ return d ? unpack(n, d.value) : null; }).catch(function(){ return null; });
-    })).then(function(rows){
-      rows = rows.filter(Boolean);
-      var sub = document.querySelector('.wall-sub');
-      if(sub) sub.textContent = 'Everyone who fell for it, newest first. This is all the wall knows about them.';
+    var run = ++wallRun, rows = [], todo = [], tries = {};
+    for(var n = top; n > 0; n--) todo.push(n);
+    var sub = document.querySelector('.wall-sub');
+    if(sub) sub.textContent = 'Everyone who fell for it, newest first. This is all the wall knows about them.';
+    function show(){
+      rows.sort(function(a, b){ return b.n - a.n; });
       renderWall(rows, meN, false);
       $('wall').hidden = false;
-    });
+    }
+    function next(){
+      if(run !== wallRun) return;
+      if(!todo.length){ notice(''); show(); return; }
+      var batch = todo.splice(0, ROWS);
+      return Promise.all(batch.map(readRow)).then(function(got){
+        if(run !== wallRun) return;
+        var failed = [];
+        got.forEach(function(g, i){
+          var n = batch[i];
+          if(g && g.row) rows.push(g.row);
+          else if(!g && (tries[n] = (tries[n] || 0) + 1) < 3) failed.push(n);
+        });
+        if(rows.length) show();
+        if(!failed.length) return next();
+        todo = todo.concat(failed);
+        notice('Still loading the wall…');
+        return new Promise(function(r){ setTimeout(r, 4000); }).then(next);
+      });
+    }
+    return next();
   }
 
   function counterMode(){
@@ -701,7 +740,7 @@
         setCount(fmt(top) + (top === 1 ? ' person fell for it' : ' people fell for it'));
         if(owner){ showNumber(null, false); $('me-n').textContent = '0'; $('me-note').textContent = "you're the one who made this."; return loadWall(top, null); }
         if(counted){
-          showNumber(Math.max(top, saved.n), true);
+          showNumber(saved.n, true);
           if(saved.adm || saved.gone){ if(saved.adm) $('unfell').hidden = false; return loadWall(top, saved.n); }
           // Counted before the wall existed: put their line up now, under the number they already have.
           return addLine(saved.n).then(function(){ return loadWall(top, saved.n); });
@@ -754,7 +793,7 @@
       if(!data){ offline(); return; }
       draw(data);
       if(mine){
-        showNumber(typeof data.count === 'number' ? Math.max(data.count, mine.n) : mine.n, true);
+        showNumber(mine.n, true);
         if(mine.id != null) $('unfell').hidden = false;
         return;
       }
