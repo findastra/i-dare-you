@@ -195,6 +195,9 @@
   /* ---------- wall of idiots ---------- */
   .wall{padding-block:2.4rem 3rem;}
   .wall-sub{margin:.7rem 0 0; color:var(--ash); max-width:62ch; font-size:.92rem;}
+  /* Entries and people, apart (Astra, 2026-12-07). */
+  .wall-count{margin:.9rem 0 0; font-family:var(--display); text-transform:uppercase; letter-spacing:.02em; font-size:clamp(1.15rem, 4.6vw, 1.5rem); line-height:1.2;}
+  .wall-count .green{color:#2fbf71;}
   .notice{margin:1rem 0 0; padding:.6rem .8rem; background:var(--ink-2); border-left:4px solid var(--red); font-size:.88rem; color:var(--bone); max-width:62ch;}
   .wall-list{list-style:none; margin:1.2rem 0 0; padding:0; border-top:1px solid var(--line);}
   .row{
@@ -325,6 +328,7 @@
   <section class="wall" id="wall" aria-labelledby="wall-title">
     <div class="wrap">
       <h2 class="section-title" id="wall-title">Wall of <em>idiots</em></h2>
+      <p class="wall-count" id="wall-count" hidden></p>
       <p class="wall-sub">Everyone who fell for it, newest first. This is all the wall knows about them.</p>
       <p class="notice" id="wall-notice" hidden></p>
       <ol class="wall-list" id="wall-list" reversed></ol>
@@ -556,11 +560,28 @@
   /* ---------- the count and the wall ---------- */
   var mine = load();
   var tickerText = '';
+  // text is one line, or a list of lines that take turns along the bar (8 items, so the crawl still loops cleanly).
   function setCount(text){
-    tickerText = text;
+    var parts = [].concat(text);
+    tickerText = parts.join(', ');
     var track = $('ticker'); track.textContent = '';
-    for(var i = 0; i < 8; i++){ var it = el('span', 'ticker-item'); it.appendChild(el('b', null, text)); track.appendChild(it); }
-    $('ticker-text').textContent = text;
+    for(var i = 0; i < 8; i++){ var it = el('span', 'ticker-item'); it.appendChild(el('b', null, parts[i % parts.length])); track.appendChild(it); }
+    $('ticker-text').textContent = tickerText;
+  }
+  // Entries and people, apart (Astra, 2026-12-07: "I want to tell the difference between entries and the number of
+  // person that entered"). Entries: every scan the counter counted, removed lines too. People: entries minus Astra's
+  // own lines (ASTRA_ROWS). The page keeps no IP or name, so one stranger on two phones still counts as two.
+  // Claude Opus 5.5, 2026-12-07.
+  function showCount(entries){
+    var mineCount = 0;
+    for(var i = 0; i < ASTRA_ROWS.length; i++) if(ASTRA_ROWS[i] <= entries) mineCount++;
+    var people = Math.max(0, entries - mineCount);
+    var p = fmt(people) + (people === 1 ? ' person' : ' people'), e = fmt(entries) + (entries === 1 ? ' entry' : ' entries');
+    setCount([p + ' fell for it', e]);
+    var wc = $('wall-count'); wc.textContent = '';
+    wc.appendChild(document.createTextNode(e + '. ' + p + '. '));
+    if(mineCount){ wc.appendChild(el('span', 'green', 'Green')); wc.appendChild(document.createTextNode(' ones are Astra.')); }
+    wc.hidden = false;
   }
   function showNumber(n, again){
     $('me-n').textContent = n == null ? '???' : fmt(n);
@@ -619,7 +640,7 @@
       .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); });
   }
   function draw(data){
-    setCount(fmt(data.count) + (data.count === 1 ? ' person fell for it' : ' people fell for it'));
+    showCount(data.count);
     renderWall(data.recent || [], mine && mine.id);
   }
   function offline(){
@@ -737,7 +758,7 @@
       .then(function(d){
         if(!d || typeof d.value !== 'number') throw new Error('count');
         var top = d.value;
-        setCount(fmt(top) + (top === 1 ? ' person fell for it' : ' people fell for it'));
+        showCount(top);
         if(owner){ showNumber(null, false); $('me-n').textContent = '0'; $('me-note').textContent = "you're the one who made this."; return loadWall(top, null); }
         if(counted){
           showNumber(saved.n, true);
