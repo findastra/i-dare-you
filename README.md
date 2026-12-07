@@ -32,7 +32,7 @@ phones need it to find the code. Every file was scanned with three QR readers.
 
 ## The I DARE YOU page
 
-`index.html`. Black and red, and it calls you an idiot. A red bar at the top counts how many people fell for it,
+`index.html`. Black and red, and it calls you an idiot. A red bar at the top takes turns showing how many people fell for it and how many entries there are (people = entries minus Astra's own lines; Astra, 2026-12-07),
 "idiot #105" shows your number, and your own line at the bottom of the Wall of Idiots shows the same #105, then the page shows what one scan of a stranger's sticker gives away (IP, rough city,
 provider, VPN check, device, OS and browser versions, battery, screen, graphics chip, languages, dark mode, tracking
 signals, fingerprint), four rules for not doing it again, and a link to Ghost Protocol.
