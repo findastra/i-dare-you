@@ -213,6 +213,10 @@
   .row.me{background:var(--red); border-bottom-color:var(--red); padding-inline:.6rem;}
   .row.me .row-n, .row.me .row-dev, .row.me .row-when, .row.me .row-meta{color:var(--ink);}
   .row.me .row-tag{background:var(--ink); color:var(--red);}
+  /* Astra's own lines are green (Astra, 2026-12-07). Comes after .row.me so green wins on her own browser too. */
+  .row.astra{background:#2fbf71; border-bottom-color:#2fbf71; padding-inline:.6rem;}
+  .row.astra .row-n, .row.astra .row-dev, .row.astra .row-when, .row.astra .row-meta{color:var(--ink);}
+  .row.astra .row-tag{background:var(--ink); color:#2fbf71;}
   .row.sample .row-tag{background:transparent; color:var(--ash); border:1px solid var(--ash);}
   .empty{padding:1rem .2rem; color:var(--ash); font-family:var(--marker); font-size:1.15rem;}
 
@@ -563,15 +567,21 @@
     $('next-n').textContent = n == null ? '#next' : '#' + fmt(n + 1);
     $('me-note').textContent = again ? 'and you came back. twice the idiot.' : '';
   }
+  // Wall lines that are Astra's own visits, shown green with an "Astra" tag. Astra, 2026-12-07: "the devices that
+  // are me to be in green. It's a Windows PC, it's me." These are the Windows PC lines on the live wall that day.
+  // Listed by number so a stranger on a Windows PC later is not marked as her. Claude Opus 5.5, 2026-12-07.
+  var ASTRA_ROWS = [3, 4, 5, 6, 7, 8, 16, 18, 19, 23];
   function renderWall(rows, meId, samples){
     var list = $('wall-list'); list.textContent = '';
     if(!rows.length){ list.appendChild(el('li', 'empty', 'Nobody yet. Wait. You.')); return; }
     rows.forEach(function(r){
       var me = meId != null && r.id === meId;
-      var li = el('li', 'row' + (me ? ' me' : '') + (samples && !me ? ' sample' : ''));
+      var astra = !samples && ASTRA_ROWS.indexOf(r.n) >= 0;
+      var li = el('li', 'row' + (me ? ' me' : '') + (astra ? ' astra' : '') + (samples && !me ? ' sample' : ''));
       li.appendChild(el('span', 'row-n', '#' + fmt(r.n)));
       var dev = el('span', 'row-dev', r.device);
       if(me) dev.appendChild(el('span', 'row-tag', 'You'));
+      else if(astra) dev.appendChild(el('span', 'row-tag', 'Astra'));
       else if(samples) dev.appendChild(el('span', 'row-tag', 'Sample'));
       li.appendChild(dev);
       li.appendChild(el('span', 'row-when', ago(r.ts)));
