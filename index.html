@@ -565,8 +565,9 @@
   }
   // Wall lines that are Astra's own visits, shown green with an "Astra" tag. Astra, 2026-12-07: "the devices that
   // are me to be in green. It's a Windows PC, it's me." These are the Windows PC lines on the live wall that day.
+  // #2 (Linux PC) added 2026-12-10: Astra, "linux is me btw".
   // Listed by number so a stranger on a Windows PC later is not marked as her. Claude Opus 5.5, 2026-12-07.
-  var ASTRA_ROWS = [3, 4, 5, 6, 7, 8, 16, 18, 19, 23];
+  var ASTRA_ROWS = [2, 3, 4, 5, 6, 7, 8, 16, 18, 19, 23];
   function renderWall(rows, meId, samples){
     var list = $('wall-list'); list.textContent = '';
     if(!rows.length){ list.appendChild(el('li', 'empty', 'Nobody yet. Wait. You.')); return; }
