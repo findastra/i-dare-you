@@ -16,6 +16,13 @@ Keep the counter keys too, or the count and the wall start over: Abacus namespac
 `dare-20261128`, wall rows `dare-20261128-row-<n>`, and the packing in `index.html` (`pack`/`unpack`, the `DEV` and
 `BRW` lists: only ever append to those lists, never reorder).
 
+A line from the VRChat code has `VR` (2^47) added on top of its packed number (Astra, 2026-12-15); older lines are
+below it and read as before. Never change `VR` or reuse that bit.
+
+## The VRChat code (Astra, 2026-12-15: "i will drop stickers in worlds too")
+`qr/i-dare-you-vrchat.jpg` opens `https://findastra.github.io/i-dare-you/?vrchat`. It goes on Astra's VRChat profile
+and in VRChat worlds. Keep that address and `?vrchat` working too.
+
 ## Other rules
 - The page stores no IP, location, name or free text. Everything from outside goes in with `textContent`.
 - Credit is always Astra. Record the model and date in what you change.
