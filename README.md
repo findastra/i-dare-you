@@ -27,6 +27,15 @@ Lighter lettering: [qr/i-dare-you-regular.jpg](qr/i-dare-you-regular.jpg)
 
 **These are printed. Never change these files or the two addresses they open.**
 
+## i dare you, for VRChat
+
+<p align="center"><img src="qr/i-dare-you-vrchat.jpg" alt="i dare you QR code for VRChat" width="600"></p>
+
+For Astra's VRChat profile and for stickers in VRChat worlds. It opens the same page with `?vrchat` on the end, so
+the page says "a sticker a total stranger left in VRChat", puts a purple VRChat tag on their wall line, and the line
+above the wall says how many came from VRChat. Same size and style as the printed ones; scanned with OpenCV and
+ZXing, also shrunk and blurred like a phone looking at a screen.
+
 Each image is 1200 × 1200 px, sharp up to a 3 × 3 in sticker. Keep the white edge around the code when you trim:
 phones need it to find the code. Every file was scanned with three QR readers.
 

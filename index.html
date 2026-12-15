@@ -198,6 +198,7 @@
   /* Entries and people, apart (Astra, 2026-12-07). */
   .wall-count{margin:.9rem 0 0; font-family:var(--display); text-transform:uppercase; letter-spacing:.02em; font-size:clamp(1.15rem, 4.6vw, 1.5rem); line-height:1.2;}
   .wall-count .green{color:#2fbf71;}
+  .wall-count .vr{color:#a78bfa;}
   .notice{margin:1rem 0 0; padding:.6rem .8rem; background:var(--ink-2); border-left:4px solid var(--red); font-size:.88rem; color:var(--bone); max-width:62ch;}
   .wall-list{list-style:none; margin:1.2rem 0 0; padding:0; border-top:1px solid var(--line);}
   .row{
@@ -220,6 +221,8 @@
   .row.astra{background:#2fbf71; border-bottom-color:#2fbf71; padding-inline:.6rem;}
   .row.astra .row-n, .row.astra .row-dev, .row.astra .row-when, .row.astra .row-meta{color:var(--ink);}
   .row.astra .row-tag{background:var(--ink); color:#2fbf71;}
+  /* VRChat visitors (Astra, 2026-12-15): a purple tag on their line. */
+  .row .row-tag.vr{background:#a78bfa; color:var(--ink);}
   .row.sample .row-tag{background:transparent; color:var(--ash); border:1px solid var(--ash);}
   .empty{padding:1rem .2rem; color:var(--ash); font-family:var(--marker); font-size:1.15rem;}
 
@@ -239,11 +242,11 @@
 <main>
   <section class="hero">
     <div class="wrap">
-      <p class="eyebrow">You scanned a stranger's sticker</p>
+      <p class="eyebrow" id="eyebrow">You scanned a stranger's sticker</p>
       <h1 class="dare">I dare you</h1>
       <p class="did">You <em>actually</em> did it.</p>
       <p class="scrawl" id="scrawl">idiot #<span id="me-n">…</span><small id="me-note"></small></p>
-      <p class="lede">You pointed your camera at a sticker from a total stranger and opened whatever it said. This is what the stranger's page can see about you right now. <strong>It didn't ask. You didn't tap anything.</strong></p>
+      <p class="lede">You pointed your camera at <span id="lede-where">a sticker from a total stranger</span> and opened whatever it said. This is what the stranger's page can see about you right now. <strong>It didn't ask. You didn't tap anything.</strong></p>
       <p class="stare">You've been reading about yourself for <b id="stare">0:00</b></p>
     </div>
   </section>
@@ -553,9 +556,18 @@
     var people = Math.max(0, entries - mineCount);
     var p = fmt(people) + (people === 1 ? ' person' : ' people'), e = fmt(entries) + (entries === 1 ? ' entry' : ' entries');
     setCount([p + ' fell for it', e]);
+    countText = { e: e, p: p, mine: mineCount };
+    countLine();
+  }
+  // The line above the wall. The VRChat number is how many lines on the wall came from the VRChat code (?vrchat);
+  // it is filled in once the wall is read. Claude Opus 5.5, 2026-12-15.
+  var countText = null, vrCount = 0;
+  function countLine(){
+    if(!countText) return;
     var wc = $('wall-count'); wc.textContent = '';
-    wc.appendChild(document.createTextNode(e + '. ' + p + '. '));
-    if(mineCount){ wc.appendChild(el('span', 'green', 'Green')); wc.appendChild(document.createTextNode(' ones are Astra.')); }
+    wc.appendChild(document.createTextNode(countText.e + '. ' + countText.p + '. '));
+    if(vrCount){ wc.appendChild(el('span', 'vr', fmt(vrCount) + ' from VRChat')); wc.appendChild(document.createTextNode('. ')); }
+    if(countText.mine){ wc.appendChild(el('span', 'green', 'Green')); wc.appendChild(document.createTextNode(' ones are Astra.')); }
     wc.hidden = false;
   }
   function showNumber(n, again){
@@ -580,6 +592,7 @@
       if(me) dev.appendChild(el('span', 'row-tag', 'You'));
       else if(astra) dev.appendChild(el('span', 'row-tag', 'Astra'));
       else if(samples) dev.appendChild(el('span', 'row-tag', 'Sample'));
+      if(r.vr) dev.appendChild(el('span', 'row-tag vr', 'VRChat'));
       li.appendChild(dev);
       li.appendChild(el('span', 'row-when', ago(r.ts)));
       var meta = [r.os, r.browser];
@@ -653,15 +666,19 @@
   var BRW = ['Some browser',"Instagram's browser","Facebook's browser","Snapchat's browser","TikTok's browser",'Samsung Internet','DuckDuckGo','Edge','Opera','Firefox','Chrome','Safari'];
   var T0 = Date.UTC(2026, 10, 1);
   function rowKey(n){ return CK + '-row-' + n; }
-  function pack(dev, br, bat, chg){
+  // VRChat (Astra, 2026-12-15: "i will drop stickers in worlds too"): a line from the VRChat code gets VR added on
+  // top of the packed number. Every older line is below VR, so it reads exactly as before. Claude Opus 5.5, 2026-12-15.
+  var VR = 140737488355328; // 2^47
+  function pack(dev, br, bat, chg, vr){
     var m = Math.max(0, Math.floor((Date.now() - T0) / 60000));
     var di = Math.max(0, DEV.indexOf(dev)), bi = Math.max(0, BRW.indexOf(br));
     var ba = (typeof bat === 'number' && bat >= 0 && bat <= 100) ? bat : 101;
     var ch = chg === true ? 1 : chg === false ? 0 : 2;
-    return (((m * 16 + di) * 16 + bi) * 128 + ba) * 4 + ch;
+    return (((m * 16 + di) * 16 + bi) * 128 + ba) * 4 + ch + (vr ? VR : 0);
   }
   function unpack(n, v){
     if(typeof v !== 'number' || !isFinite(v) || v < 0 || v > Number.MAX_SAFE_INTEGER || v !== Math.floor(v)) return null;
+    var vr = v >= VR; if(vr) v -= VR; if(v >= VR) return null;
     var ch = v % 4; v = (v - ch) / 4;
     var ba = v % 128; v = (v - ba) / 128;
     var bi = v % 16; v = (v - bi) / 16;
@@ -669,7 +686,7 @@
     if(di >= DEV.length || bi >= BRW.length || ba > 101 || ch > 2) return null;
     var ts = T0 + m * 60000; if(ts > Date.now() + 3600e3) return null;
     return { id: n, n: n, ts: ts, device: DEV[di], os: DOS[di], browser: BRW[bi],
-      battery: ba === 101 ? null : ba, charging: ch === 2 ? null : ch === 1 };
+      battery: ba === 101 ? null : ba, charging: ch === 2 ? null : ch === 1, vr: vr };
   }
   function abacus(path){
     return within(fetch(AB + path, { cache: 'no-store' }).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }), 6000);
@@ -693,6 +710,8 @@
     if(sub) sub.textContent = 'Everyone who fell for it, newest first. This is all the wall knows about them.';
     function show(){
       rows.sort(function(a, b){ return b.n - a.n; });
+      vrCount = 0; for(var i = 0; i < rows.length; i++) if(rows[i].vr) vrCount++;
+      countLine();
       renderWall(rows, meN, false);
       $('wall').hidden = false;
     }
@@ -730,6 +749,12 @@
     if(kept) kept.textContent = "Relax, this one's a dare, not a scam. For the wall below it kept one line: your device, browser, battery and the time. No IP, no location, no name. Everything else on this page was worked out on your phone, or looked up just for you and thrown away.";
     setCount('Counting idiots…');
     var counted = owner || (saved && typeof saved.n === 'number');
+    // Where this visitor first came from: the VRChat code (?vrchat) or a sticker. The first visit decides.
+    var fromVr = saved && typeof saved.n === 'number' ? !!saved.vr : new URLSearchParams(location.search).has('vrchat');
+    if(fromVr){
+      $('eyebrow').textContent = "You scanned a stranger's sticker in VRChat";
+      $('lede-where').textContent = 'a sticker a total stranger left in VRChat';
+    }
     abacus((counted ? '/get/' : '/hit/') + NS + '/' + CK)
       .then(function(d){
         if(!d || typeof d.value !== 'number') throw new Error('count');
@@ -743,7 +768,7 @@
           return addLine(saved.n).then(function(){ return loadWall(top, saved.n); });
         }
         var n = top;
-        try { localStorage.setItem('ghost-dare-count-20261128', JSON.stringify({ n: n })); } catch(e){}
+        try { localStorage.setItem('ghost-dare-count-20261128', JSON.stringify(fromVr ? { n: n, vr: true } : { n: n })); } catch(e){}
         showNumber(n, false);
         return addLine(n).then(function(){ return loadWall(Math.max(top, n), n); });
       })
@@ -752,11 +777,11 @@
     function addLine(n){
         return Promise.all([within(hintsP, 1500), within(batteryP, 1500)]).then(function(res){
           var lab = describe(null), b = res[1];
-          var v = pack(lab.device, lab.browser, b ? Math.round(b.level * 100) : null, b ? !!b.charging : null);
+          var v = pack(lab.device, lab.browser, b ? Math.round(b.level * 100) : null, b ? !!b.charging : null, fromVr);
           return abacus('/create/' + NS + '/' + rowKey(n) + '?initializer=' + v).then(function(c){
             if(c && c.admin_key){
-              try { localStorage.setItem('ghost-dare-count-20261128', JSON.stringify({ n: n, adm: c.admin_key })); } catch(e){}
-              saved = { n: n, adm: c.admin_key };
+              try { localStorage.setItem('ghost-dare-count-20261128', JSON.stringify({ n: n, adm: c.admin_key, vr: fromVr || undefined })); } catch(e){}
+              saved = { n: n, adm: c.admin_key, vr: fromVr || undefined };
               $('unfell').hidden = false;
             }
           }).catch(function(){});
@@ -771,8 +796,8 @@
         .then(function(r){
           if(!r || !(r.ok || r.status === 404)) throw new Error('delete');
           btn.textContent = 'Removed. Coward. You still count.';
-          try { localStorage.setItem('ghost-dare-count-20261128', JSON.stringify({ n: saved.n, gone: true })); } catch(e){}
-          var n = saved.n; saved = { n: n, gone: true };
+          try { localStorage.setItem('ghost-dare-count-20261128', JSON.stringify({ n: saved.n, gone: true, vr: saved.vr || undefined })); } catch(e){}
+          var n = saved.n; saved = { n: n, gone: true, vr: saved.vr || undefined };
           return abacus('/get/' + NS + '/' + CK).then(function(d){ return loadWall(d ? d.value : n, n); });
         })
         .catch(function(){ btn.disabled = false; btn.textContent = "Didn't work. Try again"; });
