@@ -41,7 +41,7 @@ signals, fingerprint), four rules for not doing it again, and a link to Ghost Pr
   the key `findastra.github.io/dare-20261128`; each visitor's wall line is its own key,
   `findastra.github.io/dare-20261128-row-<n>`, holding only fixed-list labels packed into one number: device type,
   browser, battery, charging and the minute. The wall shows everyone, newest first (Astra, 2026-12-06); your own line is marked YOU with the
-  same #number as the top. Astra's own lines (her Windows PC visits, listed by number in `ASTRA_ROWS`) are green and marked ASTRA. Each browser counts once; a return visit only reads.
+  same #number as the top. Astra's own lines (her Windows PC and Linux PC visits, listed by number in `ASTRA_ROWS`) are green and marked ASTRA. Each browser counts once; a return visit only reads.
 - **Remove a line:** the visitor's "Get me off the wall" button deletes their own line (the count keeps them).
 - **Your own visits:** open [findastra.github.io/i-dare-you/?me](https://findastra.github.io/i-dare-you/?me) once on
   each phone and browser you use; that browser then shows the total but never adds to it (you're "idiot #0").
